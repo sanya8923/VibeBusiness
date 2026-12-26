@@ -14,6 +14,17 @@
       "author": {
         "name": "Vibe Business"
       }
+    },
+    {
+      "name": "git-tracks",
+      "source": {
+        "source": "github",
+        "repo": "sanya8923/git-tracks"
+      },
+      "description": "Большая работа на несколько сессий: своя ветка и рабочая копия, короткая передача дел, слияние в конце",
+      "author": {
+        "name": "Vibe Business"
+      }
     }
   ]
 }
