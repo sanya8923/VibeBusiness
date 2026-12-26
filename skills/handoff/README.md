@@ -1,73 +1,52 @@
 # handoff
 
-Lightweight Claude Code skill that captures the state of the current work session into a handoff file and updates persistent memory, so the **next** session resumes without context loss.
+Скилл для Claude Code: в конце сессии пишет короткий файл, по которому работу продолжит
+другая сессия, другой человек или другая машина.
 
-## What you get
+## Что получишь
 
-- A timestamped, versioned handoff file at `<workspace>/docs/plans/YYYY-MM-DD-session-handoff-<slug>-vN.md` containing TL;DR, decisions, open questions, suggested next steps, and rules learned this session.
-- An updated project memory file at `<memory_store>/project_<slug>_active.md` so Claude Code auto-loads the project's current state into every new session.
-- An updated index in `<memory_store>/MEMORY.md` with a one-line pointer to the freshest handoff — that's how the next session "knows" where to look.
-- (Optional) A feedback memory file when a clear new rule emerged in the session ("don't do X", "always do Y").
+- Файл `docs/plans/YYYY-MM-DD-session-handoff-<slug>-vN.md` примерно на 25 строк: что
+  сделано и чем проверено, решения, следующие шаги, кто кого ждёт, грабли.
+- Одну строку в памяти проекта (`MEMORY.md`), если автопамять включена. Claude Code
+  загружает этот файл в начале каждой сессии, поэтому новая сессия знает, где искать.
+- Готовую фразу, с которой начать следующую сессию.
 
-The magic: because Claude Code auto-injects `MEMORY.md` into the system prompt of every new session of the same workspace, you start the next session and the assistant already knows where you left off — no manual `/load` or copy-paste.
+## Нужен ли он тебе
 
-## Designed for
+| Ситуация | Что использовать |
+|---|---|
+| Контекст заполняется, работа идёт дальше | `/compact` |
+| Вернёшься в тот же разговор на той же машине | `claude --resume` |
+| Продолжит другой человек, машина или модель, либо нужен след в git | этот скилл |
+| Большая работа в отдельной ветке и рабочей копии | плагин [git-tracks](https://github.com/sanya8923/git-tracks) |
+| Задачи проекта живут в GitHub Issues | плагин [github-tasks](../../plugins/github-tasks/), передача внутри него |
 
-- Solo developers / power users running multi-session projects in Claude Code.
-- Sessions that are about to hit context limits / compaction and need a clean checkpoint.
-- Handing work off across machines / between LLMs without losing the thread.
+## Установка
 
-## Requirements
-
-- **Claude Code** with auto-memory enabled (default in CC ≥ 2.x).
-- A workspace with a `docs/plans/` directory (or one that can be created).
-- The standard CC memory path layout: `~/.claude/projects/<encoded-workspace>/memory/` where `<encoded-workspace>` is the absolute workspace path with `/` replaced by `-` and a leading `-`. Example: `/Users/alice/code/myproject` → `~/.claude/projects/-Users-alice-code-myproject/memory/`.
-
-If your environment is **not** Claude Code, this skill won't deliver its full value — the auto-resume relies on CC's specific memory injection. Use a different workflow there.
-
-## Install
+Из корня этого репозитория:
 
 ```bash
-# Clone or download this folder, then:
-cp -R handoff ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R skills/handoff ~/.claude/skills/
 ```
 
-(Or place the folder anywhere on your skills search path used by your Claude Code setup.)
+Обновление с прошлой версии: та же команда поверх старой папки.
 
-## Quick start
-
-End of session, ready to step away:
+## Как пользоваться
 
 ```
 /handoff
-```
-
-The skill will:
-1. Detect a project slug from session context (or ask).
-2. Compute the next version number from existing handoffs.
-3. Generate a fully-templated handoff markdown.
-4. Update `project_<slug>_active.md` and `MEMORY.md`.
-5. Optionally write a `feedback_<slug>_<topic>.md` if a new rule emerged.
-6. Report the produced paths back in chat.
-
-You can also pass an explicit slug:
-
-```
 /handoff my-project
 ```
 
-## Companion skill
+Или словами: «сделай handoff».
 
-Often paired with a heavier `session-debrief` skill (not included here) that does end-of-stage finalization: knowledge atoms, full documentation, git commit. `handoff` is the light version for the in-between checkpoints.
+## Что изменилось в декабре 2026
 
-## Configuration knobs
+- Файл стал короче: около 25 строк вместо девяти обязательных разделов.
+- При заполнении контекста скилл советует `/compact`, а не передачу дел.
+- Скилл больше не переписывает `project_<slug>_active.md` и не создаёт
+  `feedback_*.md`: такие заметки Claude Code ведёт сам.
+- Папка памяти больше не вычисляется из пути: у всех рабочих копий одного репозитория она
+  общая, и её можно перенести настройкой.
 
-Inline in `SKILL.md`:
-- The handoff file template — adjust sections to your taste (TL;DR, decisions, open questions, suggested next steps).
-- The project memory body convention.
-- The `MEMORY.md` index format (one line per project, ≤ 200 chars).
-- Project slug auto-detection rules (the skill makes generic assumptions; tune them to your workspace conventions).
-
-## License
-
-See `LICENSE` in the repo root.
+Лицензия: [MIT](../../LICENSE).
